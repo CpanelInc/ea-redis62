@@ -24,7 +24,7 @@ Vendor:  cPanel, Inc.
 Summary: Redis
 Version: 6.2.24
 # Doing release_prefix this way for Release allows for OBS-proof versioning, See EA-4572 for more details
-%define release_prefix 1
+%define release_prefix 2
 Release: %{release_prefix}%{?dist}.cpanel
 License: BSD-3-Clause
 Group:   System Environment/Daemons
@@ -37,6 +37,7 @@ Source3: podman_entrypoint.sh
 Source4: ea-podman-local-dir-setup
 Source5: README.md
 Source6: pkg.postinst
+Source7: ea-podman-local-dir-upgrade
 
 # if I do not have autoreq=0, rpm build will recognize that the ea_
 # scripts need perl and some Cpanel pm's to be on the disk.
@@ -62,6 +63,7 @@ echo -n "%{version}-%{release_prefix}" > $RPM_BUILD_ROOT/opt/cpanel/ea-redis62/p
 cp %{SOURCE2} $RPM_BUILD_ROOT/opt/cpanel/ea-redis62/
 cp %{SOURCE3} $RPM_BUILD_ROOT/opt/cpanel/ea-redis62/
 cp %{SOURCE4} $RPM_BUILD_ROOT/opt/cpanel/ea-redis62/
+cp %{SOURCE7} $RPM_BUILD_ROOT/opt/cpanel/ea-redis62/
 cp %{SOURCE5} $RPM_BUILD_ROOT/opt/cpanel/ea-redis62/README.md
 
 cat << EOF > $RPM_BUILD_ROOT/opt/cpanel/ea-redis62/ea-podman.json
@@ -71,6 +73,7 @@ cat << EOF > $RPM_BUILD_ROOT/opt/cpanel/ea-redis62/ea-podman.json
     "startup" : {
         "-v"     : [
             ":/socket_dir",
+            "data:/data",
             "redis.conf:/usr/local/etc/redis/redis.conf",
             "podman_entrypoint.sh:/usr/local/bin/docker-entrypoint.sh"
        ]
@@ -89,9 +92,14 @@ EOF
 %defattr(0644,root,root,-)
 /opt/cpanel/ea-redis62
 %attr(0755,root,root) /opt/cpanel/ea-redis62/ea-podman-local-dir-setup
+%attr(0755,root,root) /opt/cpanel/ea-redis62/ea-podman-local-dir-upgrade
 %attr(0755,root,root) /opt/cpanel/ea-redis62/podman_entrypoint.sh
 
 %changelog
+* Thu Dec 17 2026 Erik Carlson <erik.carlson@webpros.com> - 6.2.24-2
+- EA4-377: Mount the image's VOLUME /data as a bind mount under the container dir so it survives a container recreate (ea-podman 2.0 migration only keeps named volumes)
+- EA4-377: Create data/ for containers that predate the mount on upgrade; their old anonymous /data volume (a cache) is not carried over
+
 * Fri Aug 21 2026 EA4 Update Bot <cory.mcintire@webpros.com> - 6.2.24-1
 - EA-13536: Update ea-redis62 from v6.2.23 to v6.2.24
 - Security: use-after-free in the TLS pending-data list when a command closes another pending connection (no CVE assigned upstream as of this release)

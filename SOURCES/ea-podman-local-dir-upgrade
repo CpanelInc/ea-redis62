@@ -1,0 +1,38 @@
+#!/usr/local/cpanel/3rdparty/bin/perl
+# cpanel - ea-podman-local-dir-upgrade               Copyright 2026 cPanel, Inc.
+#                                                           All rights Reserved.
+# copyright@cpanel.net                                         http://cpanel.net
+# This code is subject to the cPanel license. Unauthorized copying is prohibited
+
+use strict;
+use warnings;
+
+package scripts::ea_podman_local_dir_upgrade;
+
+exit( main(@ARGV) ) if !caller;
+
+sub main {
+    return eval { run(@_); 1 } ? 0 : do { warn $@; 1 };
+}
+
+# EA4-377: containers made before this release have no data/, and ea-podman
+# can't create a container whose bind source is missing. The old anonymous
+# /data volume is deliberately not carried over: it only held a cache.
+sub run {
+    my ($container_dir) = @_;
+
+    die "Usage: $0 <container_dir> <container_ver> <package_ver> [port …]\n" if !defined $container_dir || !length $container_dir;
+
+    my $data = "$container_dir/data";
+    return if -d $data;
+
+    my $orig_umask = umask(0027);
+    my $made       = mkdir $data, 0750;
+    my $err        = $!;
+    umask($orig_umask);
+
+    die "Could not create “$data”: $err\n" if !$made && !-d $data;
+    return;
+}
+
+1;

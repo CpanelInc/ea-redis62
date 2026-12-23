@@ -4,6 +4,7 @@ set -x
 
 if [ -e "/usr/bin/apt" ]; then
     chmod a+x /opt/cpanel/ea-redis62/ea-podman-local-dir-setup
+    chmod a+x /opt/cpanel/ea-redis62/ea-podman-local-dir-upgrade
     chmod a+x /opt/cpanel/ea-redis62/podman_entrypoint.sh
 fi
 

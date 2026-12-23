@@ -47,6 +47,10 @@ sub add {
         path("/opt/cpanel/ea-redis62/redis.conf")->copy("redis.conf");
         path("redis.conf")->chmod(0640);
 
+        # Bind-mounted at /data so dump.rdb survives a recreate.
+        mkdir "data", 0750;    # it may exist so don’t check it’s RV
+        die "Could not create “$host_path/data”" if !-d "data";
+
         umask($orig_umask);
     }
 
