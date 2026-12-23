@@ -99,6 +99,7 @@ EOF
 * Thu Dec 17 2026 Erik Carlson <erik.carlson@webpros.com> - 6.2.24-2
 - EA4-377: Mount the image's VOLUME /data as a bind mount under the container dir so it survives a container recreate (ea-podman 2.0 migration only keeps named volumes)
 - EA4-377: Create data/ for containers that predate the mount on upgrade; their old anonymous /data volume (a cache) is not carried over
+- EA4-377: Fix the socket path and product name in the README
 
 * Fri Aug 21 2026 EA4 Update Bot <cory.mcintire@webpros.com> - 6.2.24-1
 - EA-13536: Update ea-redis62 from v6.2.23 to v6.2.24

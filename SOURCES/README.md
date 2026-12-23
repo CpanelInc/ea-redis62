@@ -1,10 +1,10 @@
 # ea-redis EA4 container based package
 
-This package sets up a user specific memcached container.
+This package sets up a user specific redis container.
 
 ## Using it
 
-Any thing that can talk to redis can use it via the unix socket `~/<CONTAINER_NAME>/redis.sock`.
+Any thing that can talk to redis can use it via the unix socket `~/ea-podman.d/<CONTAINER_NAME>/redis.sock`.
 
 ## Security
 
